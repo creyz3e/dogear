@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dogear: a reading companion for AO3</title>
+<meta name="description" content="A free Chrome extension for AO3. It fades the fics you've read, takes you back to the line where you stopped, and makes a card of your year in fanfic.">
+<link rel="canonical" href="https://dogear-app.pages.dev/">
+<meta property="og:title" content="Dogear: a reading companion for AO3">
+<meta property="og:description" content="A free Chrome extension for AO3. It fades the fics you've read, takes you back to the line where you stopped, and makes a card of your year in fanfic.">
+<meta property="og:image" content="https://dogear-app.pages.dev/img/social.png">
+<meta property="og:url" content="https://dogear-app.pages.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/card.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cover">
+<header class="wrap"><a class="brand" href="/"><img src="/icon-light.svg" alt="">Dogear</a><nav><a href="/help">Help</a><a href="/privacy">Privacy</a></nav></header>
+<main id="main" class="wrap hero">
+<div>
+<h1>Every fic you read, on one shelf.</h1>
+<p>Dogear is a reading companion for AO3. It remembers what you've read, takes you back to your exact line, and turns your year into a card worth posting.</p>
+<span class="cta">Coming soon to the Chrome Web Store</span>
+<small>Free, with no account and no ads.</small>
+</div>
+<div class="maker">
+<canvas id="card" width="1080" height="1350" role="img" aria-label="Example card: a year in fanfic, with story and word counts, a shelf with one book per story, top fandoms, pairing and trope"></canvas>
+<div class="try"><label>Name <input id="name" maxlength="24" placeholder="My" autocomplete="off"></label><div id="themes" role="group" aria-label="Card color"></div></div>
+</div>
+</main>
+</div>
+<section class="does"><div class="wrap">
+<h2>Stop opening fics you've already read.</h2>
+<p>Finished stories fade in search results and tag pages. Hide them completely if you like. When a story you follow gets a new chapter, it stands out again.</p>
+<img class="shot" src="/img/list.png" width="2200" height="1210" loading="lazy" alt="A list of stories on AO3. One is faded and labeled Finished 3 Dec, one says 2 new chapters, and one says At chapter 4 of 6">
+</div></section>
+<section class="day"><div class="wrap pair">
+<div><h2>Close the tab at 3 AM. Pick up mid-sentence.</h2><p>Dogear keeps your line while you read, even in chapter 47 of 60. Come back tomorrow and one click takes you there, in chapter view or Entire Work.</p></div>
+<img class="shot" src="/img/line.png" width="1400" height="900" loading="lazy" alt="A story on AO3 with a small bar that says You stopped in chapter 4 and a Go to my line button">
+</div></section>
+<section class="mine wrap">
+<h2>What you read is nobody's business.</h2>
+<ul>
+<li>Your list stays in your own browser. Dogear has no server to send it to.</li>
+<li>Story titles are off the card until you turn them on, and explicit tags too.</li>
+<li>Any fandom, pairing or tag can be kept off with one click.</li>
+<li>It only runs on archiveofourown.org.</li>
+</ul>
+</section>
+<section class="end"><div class="wrap"><h2>Fold the corner.</h2><span class="cta">Coming soon to the Chrome Web Store</span></div></section>
+<footer class="wrap"><span>Made by creyz3e. <a href="/help#contact">Contact</a> · <a href="/privacy">Privacy</a></span><span>Dogear is unofficial. It isn't affiliated with AO3 or the Organization for Transformative Works.</span></footer>
+</body>
+</html>

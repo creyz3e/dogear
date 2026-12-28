@@ -1,0 +1,23 @@
+{
+  "name": "dogear",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A reading companion for AO3: fades the stories you've read, takes you back to your line, and turns your reading into a card you can share.",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:e2e": "npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.2.0",
+    "@playwright/test": "1.63.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

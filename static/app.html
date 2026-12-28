@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dogear</title><link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#card"><img src="icons/128.png" alt="" width="34" height="34">Dogear</a>
+  <nav><a href="#card">My card</a><a href="#library">Library</a><a href="#settings">Settings</a></nav>
+</header>
+
+<main id="welcome" hidden>
+  <h1>Dogear is ready. Go read something.</h1>
+  <ol class="steps">
+    <li><strong>Open a story on AO3.</strong> Dogear keeps your line while you read. When you come back, it offers to take you there.</li>
+    <li><strong>Reach the last line.</strong> The story counts as finished and fades in lists from then on.</li>
+    <li><strong>Look for the folded corner</strong> next to any title to mark a story yourself or say it's not for you.</li>
+  </ol>
+  <h2>Already read a lot?</h2>
+  <p>If you have an AO3 account, your history page can fill your card today. Dogear opens it and you press one button.</p>
+  <p><a class="btn main" href="https://archiveofourown.org/#dogear-history" target="_blank">Open my AO3 history</a> <a class="btn" href="#card">See what a card looks like</a></p>
+  <p class="soft">Everything stays on this computer. No account, and nothing is sent anywhere.</p>
+</main>
+
+<main id="card" class="maker" hidden>
+  <section class="preview">
+    <canvas id="canvas" role="img" aria-label="Preview of your card"></canvas>
+  </section>
+  <section class="controls">
+    <h1>Your card</h1>
+    <div id="sample" class="note" hidden>
+      <p><strong>This is an example.</strong> Yours appears once you've finished a story in this period, or right away if you bring in your AO3 history.</p>
+      <a class="btn main" href="https://archiveofourown.org/#dogear-history" target="_blank">Open my AO3 history</a>
+    </div>
+    <div class="actions"><button id="download" class="btn main" type="button">Download</button><button id="copy" class="btn" type="button">Copy image</button><span id="said" role="status"></span></div>
+    <div class="row"><label>Period <select id="period"></select></label>
+      <label>Shape <select id="shape"><option value="post">Post (4:5)</option><option value="story">Story (9:16)</option></select></label>
+      <label>Name <input id="name" type="text" maxlength="24" placeholder="My" autocomplete="off"></label></div>
+    <fieldset><legend>Color</legend><div id="themes"></div></fieldset>
+    <fieldset class="checks"><legend>On the card</legend>
+      <label><input type="checkbox" data-show="fandoms" checked> Fandoms</label>
+      <label><input type="checkbox" data-show="ship" checked> Pairing</label>
+      <label><input type="checkbox" data-show="trope" checked> Trope</label>
+      <label><input type="checkbox" data-show="type" checked> Reader type</label>
+      <label><input type="checkbox" data-show="longest"> Longest story, by title</label>
+      <label id="history-row"><input type="checkbox" id="history" checked> Stories from my AO3 history</label>
+      <label><input type="checkbox" id="spicy"> Allow explicit tags</label>
+    </fieldset>
+    <fieldset id="picks"><legend>Leave something off</legend><p class="soft">Press a name to keep it off every card. The next one takes its place.</p><div id="names"></div></fieldset>
+  </section>
+</main>
+
+<main id="library" hidden>
+  <div class="top"><h1>Library</h1>
+    <input id="search" type="search" placeholder="Title, author or fandom" aria-label="Search your stories">
+    <select id="filter" aria-label="Which stories"><option value="all">All stories</option><option value="reading">Reading</option><option value="finished">Finished</option><option value="skip">Not for me</option><option value="opened">From my history</option></select></div>
+  <p id="found" class="soft" role="status"></p>
+  <ul id="works"></ul>
+  <button id="more" class="btn" type="button" hidden>Show more</button>
+</main>
+
+<main id="settings" hidden>
+  <h1>Settings</h1>
+  <section><h2>In lists on AO3</h2>
+    <label class="line">Stories I've finished <select id="finished"><option value="fade">Fade</option><option value="hide">Hide</option><option value="show">Show normally</option></select></label>
+    <label class="line">Stories that aren't for me <select id="skipped"><option value="hide">Hide</option><option value="fade">Fade</option><option value="show">Show normally</option></select></label>
+    <label class="line">Fade stories from my AO3 history <input type="checkbox" id="fadeOpened"></label>
+    <p class="soft">Your own bookmarks and history, and series pages, always show everything.</p></section>
+  <section><h2>While reading</h2>
+    <label class="line">Mark a story as finished when I reach the last line <input type="checkbox" id="auto"></label></section>
+  <section><h2>Your data</h2>
+    <p>Everything is in this browser. Save a backup before you change computers.</p>
+    <p class="actions"><button id="export" class="btn" type="button">Save a backup</button><button id="import" class="btn" type="button">Load a backup</button><button id="clear" class="btn" type="button">Delete everything</button><input id="file" type="file" accept="application/json,.json" hidden></p>
+    <p id="data-said" role="status"></p></section>
+</main>
+<footer><span>Made by creyz3e</span><a href="https://dogear-app.pages.dev/help" target="_blank">Help</a><a href="https://dogear-app.pages.dev/privacy" target="_blank">Privacy</a><span>Unofficial. Not affiliated with AO3 or the Organization for Transformative Works.</span></footer>
+<script src="app.js"></script>
+</body>
+</html>

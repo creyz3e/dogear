@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dogear-app.pages.dev/sitemap.xml
