@@ -2,7 +2,7 @@
 
 # Dogear: a reading companion for AO3
 
-A free Chrome extension for [Archive of Our Own](https://archiveofourown.org). It fades the fics you've read, takes you back to the line where you stopped, and turns your year into a card you can share.
+A free Chrome extension for [Archive of Our Own](https://archiveofourown.org). It fades the fics you've read, takes you back to the line where you stopped, and turns your month or year into a card you can share.
 
 **[Website](https://dogear-app.pages.dev)** · **[Help](https://dogear-app.pages.dev/help)** · **[Privacy](https://dogear-app.pages.dev/privacy)**
 

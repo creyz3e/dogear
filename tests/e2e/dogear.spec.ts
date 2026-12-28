@@ -99,6 +99,24 @@ test("a quick look leaves no trace, and the old line survives a visit to the top
   expect((await stored(worker, guide.id))?.place).toEqual(place);
 });
 
+test("offers the line when coming back, not when reading on", async ({ page, worker, pages }) => {
+  const next = (n: number) => workPage(guide, n).replace("</ul>", `<li class="chapter next"><a href="/works/105/chapters/${10500 + n + 1}">Next Chapter</a></li></ul>`);
+  pages["/works/105/chapters/10502"] = next(2);
+  await store(worker, [known(guide, { state: "reading", place: { chapter: 2, chapterId: "10502", para: 20, part: 0.4, text: "", done: 0.3, at: Date.now() } })]);
+  await page.goto(`${AO3}/works/105/chapters/10502`);
+  await expect(page.locator(".dogear-pill")).toHaveCount(1);
+  // Getting there without the button counts too.
+  await scrollToPara(page, 20);
+  await expect(page.locator(".dogear-pill")).toHaveCount(0);
+  await page.getByRole("link", { name: "Next Chapter" }).click();
+  await page.waitForURL(/10503/);
+  await expect(page.locator(".dogear-chip")).toHaveCount(1);
+  await scrollToPara(page, 8);
+  await wait(page, 10);
+  await expect(page.locator(".dogear-pill")).toHaveCount(0);
+  expect((await stored(worker, guide.id))?.place).toMatchObject({ chapter: 3, para: 8 });
+});
+
 test("counts a story at its last line, but not when skipping to the end", async ({ page, worker }) => {
   await page.goto(`${AO3}/works/${sugar.id}`);
   const bottom = () => page.locator(".dogear-end").evaluate((e) => e.scrollIntoView({ block: "end" }));

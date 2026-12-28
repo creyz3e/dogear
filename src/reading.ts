@@ -1,6 +1,6 @@
 import { makeChip } from "./chip";
 import { readWorkPage, workIdIn } from "./page";
-import { goTo, LINE, readChaptersOnPage, secondsNeeded, whereAmI, wordsFrom } from "./place";
+import { findPara, goTo, LINE, readChaptersOnPage, secondsNeeded, whereAmI, wordsFrom } from "./place";
 import { loadSettings, loadWork, onChange, saveWork } from "./store";
 import { button, el, fold, island } from "./ui";
 import { day, finish, isComplete, newChapters, refresh, resumeUrl, startWork, type Place, type Work } from "./work";
@@ -90,6 +90,8 @@ export async function startReading() {
     );
   };
   const resume = work?.place ?? null;
+  // Pressing "Next Chapter" at the saved chapter is reading on, not coming back, so there's nothing to offer.
+  const readingOn = workIdIn(document.referrer) === facts.id && chapters[0]?.number === (resume?.chapter ?? 0) + 1;
   if (resume) {
     const here = location.hash === "#dogear";
     if (here) {
@@ -99,7 +101,7 @@ export async function startReading() {
       addEventListener("load", settle, { once: true });
       void document.fonts.ready.then(settle);
       history.replaceState(history.state, "", location.pathname + location.search);
-    } else {
+    } else if (!readingOn) {
       pill = island("div", "pill");
       pill.box.setAttribute("role", "status");
       pill.box.append(
@@ -143,6 +145,13 @@ export async function startReading() {
     if (seconds >= secondsNeeded(wordsFrom(last, start))) await markRead();
   };
 
+  /** The saved paragraph, when the reader has stopped at it without the button, for example after a reload. */
+  const backAt = () => {
+    const here = resume && whereAmI(chapters, facts.posted);
+    if (!here || here.chapter !== resume.chapter) return null;
+    const para = findPara(chapters.find((c) => c.number === here.chapter)!, resume);
+    return Math.abs(here.para - para) <= 1 ? para : null;
+  };
   let timer = 0;
   const from = scrollY;
   addEventListener("scroll", () => {
@@ -153,7 +162,16 @@ export async function startReading() {
       moved = true;
     }
     clearTimeout(timer);
-    timer = window.setTimeout(() => { void keep(); void check(); }, 600);
+    timer = window.setTimeout(() => {
+      const back = pill?.host.isConnected ? backAt() : null;
+      if (back !== null) {
+        pill!.host.remove();
+        start = resume!.chapter === last.number ? back : 0;
+        moved = true;
+      }
+      void keep();
+      void check();
+    }, 600);
   }, { passive: true });
   setInterval(() => {
     if (document.hidden) return;
