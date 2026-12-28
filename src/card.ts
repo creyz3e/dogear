@@ -132,7 +132,7 @@ export function drawCard(canvas: HTMLCanvasElement, stats: Stats, o: CardOptions
   const thin = stats.items.length > 45 || stats.words > 1.5e6;
   const rows = !thin ? 1 : room > 600 && stats.items.length > 160 ? 3 : room > 250 ? 2 : 1;
   const rowHigh = room / rows;
-  const books = shelve(stats.items, shown, inner, rows, Math.min(330, rowHigh - (rows > 1 ? 36 : 26)));
+  const books = shelve(stats.items, shown, inner, rows, Math.min(rows > 1 ? 330 : 480, rowHigh - (rows > 1 ? 36 : 26)));
   for (const b of books) {
     const base = shelfTop + (b.row + 1) * rowHigh - 14;
     ctx.fillStyle = b.color < 0 ? t.plain : t.spines[b.color]!;
@@ -201,7 +201,7 @@ export function drawCard(canvas: HTMLCanvasElement, stats: Stats, o: CardOptions
   const book = compare(stats.words);
   if (book) {
     ctx.textAlign = "right";
-    ctx.fillText(fit(ctx, book, inner - ctx.measureText(maker).width - 40), pad + inner, foot);
+    sized(ctx, book, pad + inner, foot, inner - ctx.measureText(maker).width - 40, 29, 21, 560);
     ctx.textAlign = "left";
   }
 

@@ -79,6 +79,7 @@ describe("the card's numbers", () => {
     expect([9999, 84120, 999_600, 3_420_000, 12_000_000].map(shortNumber)).toEqual(["9,999", "84k", "1M", "3.4M", "12M"]);
     expect(compare(600_000)).toBe("That's all of War and Peace");
     expect(compare(3_400_000)).toBe("That's War and Peace, 6 times");
+    expect(compare(78_000)).toBe("That's The Great Gatsby, 1.5 times");
     expect(compare(100)).toBe("");
   });
   test("every story gets a book, from 1 to 5,000", () => {

@@ -115,7 +115,7 @@ export function compare(words: number): string {
   if (!book) return "";
   const times = words / book[1];
   if (times < 1.3) return `That's all of ${book[0]}`;
-  return `That's ${book[0]}, ${times < 1.75 ? "one and a half" : times < 2.5 ? "2" : Math.round(times).toLocaleString("en-US")} times`;
+  return `That's ${book[0]}, ${times < 1.75 ? "1.5" : times < 2.5 ? "2" : Math.round(times).toLocaleString("en-US")} times`;
 }
 
 export const yearOf = (year: number): Period => ({ from: new Date(year, 0, 1).getTime(), to: new Date(year + 1, 0, 1).getTime() });
