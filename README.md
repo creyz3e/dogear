@@ -4,7 +4,7 @@
 
 A free Chrome extension for [Archive of Our Own](https://archiveofourown.org). It fades the fics you've read, takes you back to the line where you stopped, and turns your month or year into a card you can share.
 
-**[Website](https://dogear-app.pages.dev)** · **[Help](https://dogear-app.pages.dev/help)** · **[Privacy](https://dogear-app.pages.dev/privacy)**
+**[Chrome Web Store](https://chromewebstore.google.com/detail/dogear-reading-companion/jkdklmnbocpfadoholbleihlenakbfhg)** · **[Website](https://dogear-app.pages.dev)** · **[Help](https://dogear-app.pages.dev/help)** · **[Privacy](https://dogear-app.pages.dev/privacy)**
 
 ![An example card: 142 stories, 6.2 million words, and a shelf with one book per story](store/1-card.png)
 
