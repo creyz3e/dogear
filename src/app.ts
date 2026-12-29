@@ -1,4 +1,4 @@
-import { drawCard, themes, type CardOptions, type Shape } from "./card";
+import { drawCard, foldOf, themes, type CardOptions, type Shape } from "./card";
 import { label } from "./chip";
 import { sampleWorks } from "./sample";
 import { getStats, monthOf, shortFandom, shortNumber, yearOf, type Period } from "./stats";
@@ -127,7 +127,7 @@ $("themes").append(...themes.map((t) => {
   b.title = t.name;
   b.setAttribute("aria-label", t.name);
   b.style.background = t.paper;
-  b.style.setProperty("--under", t.under);
+  b.style.setProperty("--under", foldOf(t));
   return b;
 }));
 for (const input of document.querySelectorAll("#period, #shape, #history, [data-show]")) input.addEventListener("change", () => void drawMaker());

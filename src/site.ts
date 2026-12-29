@@ -1,5 +1,5 @@
 /** The card on the website, drawn by the same code as in the extension. */
-import { drawCard, themes } from "./card";
+import { drawCard, foldOf, themes } from "./card";
 import { sampleWorks } from "./sample";
 import { getStats, yearOf } from "./stats";
 
@@ -26,7 +26,7 @@ for (const t of themes) {
   b.title = t.name;
   b.setAttribute("aria-label", `${t.name} card`);
   b.style.background = t.paper;
-  b.style.setProperty("--under", t.under);
+  b.style.setProperty("--under", foldOf(t));
   b.addEventListener("click", () => { theme = t; draw(); });
   picks.append(b);
 }

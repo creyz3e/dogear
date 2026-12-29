@@ -14,7 +14,7 @@ A free Chrome extension for [Archive of Our Own](https://archiveofourown.org). I
 |---|---|
 | **Lists** | Stories you've finished fade or disappear. "Not for me" hides a story. New chapters stand out. |
 | **Your line** | Keeps the paragraph you're on, and finds it again even if the author edits the chapter. |
-| **Your card** | One book per story, colored by fandom. By year or month, in five colors. You choose what shows. |
+| **Your card** | One book per story, colored by fandom. By year or month, in six colors. You choose what shows. |
 | **AO3 history** | Can read your own AO3 history page to fill the card on the first day, one page every 5 seconds. |
 
 ## Work on the code

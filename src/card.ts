@@ -1,14 +1,17 @@
 import { compare, shortNumber, type Stats } from "./stats";
 
-export interface Theme { id: string; name: string; paper: string; ink: string; soft: string; under: string; spines: [string, string, string, string]; plain: string }
-/** "under" is the back of the folded corner. "plain" is for stories outside the top four fandoms. */
+export interface Theme { id: string; name: string; paper: string; ink: string; soft: string; under: string; spines: [string, string, string, string]; plain: string; stripes?: string[] }
+/** "under" is the back of the folded corner. "plain" is for stories outside the top four fandoms. "stripes" fill the folded corner and the shelf boards. */
 export const themes: Theme[] = [
   { id: "midnight", name: "Midnight", paper: "#211733", ink: "#fbf7ff", soft: "#b6a7cf", under: "#ff7d92", spines: ["#ff7d92", "#ffc05c", "#7fd8c4", "#a48bff"], plain: "#4d3d6b" },
   { id: "paper", name: "Paper", paper: "#ffffff", ink: "#17131f", soft: "#6d6678", under: "#e0405e", spines: ["#e0405e", "#2456d6", "#f0a202", "#14866d"], plain: "#cfcad8" },
   { id: "blush", name: "Blush", paper: "#ffd3dc", ink: "#4a0d24", soft: "#8d4560", under: "#c81e4f", spines: ["#c81e4f", "#ff7a45", "#7a2a8c", "#2e6f8e"], plain: "#eda5b6" },
   { id: "forest", name: "Forest", paper: "#0f3b35", ink: "#effaf3", soft: "#94beaf", under: "#f6c945", spines: ["#f6c945", "#ff8d66", "#bfe8a6", "#6fc3e8"], plain: "#2a6358" },
   { id: "sky", name: "Sky", paper: "#2f5bea", ink: "#ffffff", soft: "#c8d5ff", under: "#ffe14d", spines: ["#ffe14d", "#ff9ac1", "#8ff0d8", "#ffffff"], plain: "#6a8bf5" },
+  { id: "pride", name: "Pride", paper: "#fff6e6", ink: "#1d1430", soft: "#6f6480", under: "#7a2f9e", spines: ["#e5322d", "#1f5fd0", "#ff9a1f", "#139a4b"], plain: "#cbb6e6", stripes: ["#e5322d", "#ff9a1f", "#ffdd2e", "#139a4b", "#1f5fd0", "#7a2f9e"] },
 ];
+/** The folded corner on a color button, as gradient stops. The style sheet ends the last one at 50%. */
+export const foldOf = (t: Theme) => t.stripes?.map((c, i, all) => `${c} ${(i * 50) / all.length}%${i < all.length - 1 ? ` ${((i + 1) * 50) / all.length}%` : ""}`).join(", ") ?? t.under;
 export type Shape = "post" | "story";
 export const sizes: Record<Shape, [number, number]> = { post: [1080, 1350], story: [1080, 1920] };
 export interface CardOptions {
@@ -152,7 +155,11 @@ export function drawCard(canvas: HTMLCanvasElement, stats: Stats, o: CardOptions
     ctx.restore();
   }
   ctx.fillStyle = t.ink;
-  for (let r = 0; r < rows; r++) ctx.fillRect(pad, shelfTop + (r + 1) * rowHigh - 14, inner, 6);
+  for (let r = 0; r < rows; r++) {
+    const board = shelfTop + (r + 1) * rowHigh - 14;
+    if (t.stripes) t.stripes.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(pad, board + i * 3, inner, 3); });
+    else ctx.fillRect(pad, board, inner, 6);
+  }
   y = foot - below + 44;
 
   // Which color is which fandom
@@ -220,6 +227,17 @@ export function drawCard(canvas: HTMLCanvasElement, stats: Stats, o: CardOptions
   ctx.moveTo(W - ear, 0); ctx.lineTo(W, ear); ctx.lineTo(W - ear + 16, ear); ctx.quadraticCurveTo(W - ear, ear, W - ear, ear - 16); ctx.closePath();
   ctx.fill();
   ctx.restore();
+  if (t.stripes) {
+    // Stripes run along the fold, over the same shape.
+    const n = t.stripes.length;
+    ctx.save();
+    ctx.clip();
+    ctx.translate(W - ear, ear);
+    ctx.rotate(Math.PI / 4);
+    const deep = ear / Math.SQRT2 / n;
+    t.stripes.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-ear, -(i + 1) * deep - 0.5, ear * 2, deep + 1); });
+    ctx.restore();
+  }
 }
 
 export function dark(hex: string) {

@@ -1,6 +1,6 @@
 {
   "name": "dogear",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "A reading companion for AO3: fades the stories you've read, takes you back to your line, and turns your reading into a card you can share.",
   "license": "GPL-3.0-only",

@@ -32,8 +32,8 @@ a.cta:hover { background: #ffa0b0; }
 .try label { font-size: 16px; color: var(--lilac); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .try input { width: 124px; height: 42px; padding: 0 12px; border-radius: 9px; border: 1px solid #6b5a8a; background: var(--deep-2); color: #fff; font: inherit; }
 .try input::placeholder { color: var(--lilac); }
-#themes { display: flex; gap: 9px; }
-#themes button { width: 38px; height: 42px; padding: 0; border: 1px solid #6b5a8a; border-radius: 6px; position: relative; overflow: hidden; cursor: pointer; }
+#themes { display: flex; gap: 7px; }
+#themes button { width: 34px; height: 42px; padding: 0; border: 1px solid #6b5a8a; border-radius: 6px; position: relative; overflow: hidden; cursor: pointer; }
 #themes button::after { content: ""; position: absolute; top: 0; right: 0; width: 15px; height: 15px; background: linear-gradient(to top right, var(--under) 50%, var(--deep) 52%); }
 #themes button[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: 2px; }
 
