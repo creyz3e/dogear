@@ -237,3 +237,27 @@ test("odd pages don't break it", async ({ page, pages }) => {
   await expect(page.locator("[class^=dogear]")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("fading leaves a skin's story boxes solid, and the bar takes their background", async ({ page, worker }) => {
+  await store(worker, [known(letters, { state: "finished" })]);
+  await page.route(LIST, (r) => r.fulfill({ contentType: "text/html", body: listPage(fics).replace("</head>", "<style>body{background:repeating-linear-gradient(45deg,#f5b5d8 0 12px,#7b4a94 12px 24px)!important}li.blurb{background:#fffaf0!important}</style></head>") }));
+  await page.goto(LIST);
+  await expect(blurb(page, letters.id)).toHaveClass(/dogear-faded/);
+  await expect(blurb(page, letters.id)).toHaveCSS("opacity", "1");
+  await expect(blurb(page, letters.id).locator("> .header").first()).toHaveCSS("opacity", "0.36");
+  await expect(page.locator(".dogear-bar .bar")).toHaveCSS("background-color", "rgb(255, 250, 240)");
+});
+
+test("the way back to the line fits a phone screen", async ({ page, worker }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await store(worker, [known(guide, { state: "reading", place: { chapter: 3, chapterId: "10503", para: 20, part: 0.4, text: "The lamp over the door had been burning", done: 0.3, at: 1 } })]);
+  await page.goto(`${AO3}/works/${guide.id}`);
+  const pill = page.locator(".dogear-pill .pill");
+  await expect(pill).toBeVisible();
+  const box = (await pill.boundingBox())!;
+  const text = (await pill.locator("p").boundingBox())!;
+  const go = (await pill.getByRole("button", { name: "Go to my line" }).boundingBox())!;
+  expect(box.width).toBeGreaterThan(320);
+  expect(text.y + text.height).toBeLessThanOrEqual(go.y);
+  expect(go.height).toBeGreaterThanOrEqual(44);
+});

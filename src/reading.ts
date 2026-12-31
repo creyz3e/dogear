@@ -16,6 +16,10 @@ export async function startReading() {
   const chapters = readChaptersOnPage(document);
   if (!facts || !chapters.length) return;
 
+  // The reader may scroll while the saved data loads. A link to a spot, a reload or going back moves the page by itself.
+  const visit = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  const top = !location.hash && visit?.type === "navigate" ? scrollY : null;
+
   let work: Work | null = await loadWork(facts.id);
   const settings = await loadSettings();
   const last = chapters.at(-1)!;
@@ -153,7 +157,8 @@ export async function startReading() {
     return Math.abs(here.para - para) <= 1 ? para : null;
   };
   let timer = 0;
-  const from = scrollY;
+  const from = top ?? scrollY;
+  if (!pill && Math.abs(scrollY - from) > 40) moved = true;
   addEventListener("scroll", () => {
     if (!pill?.host.isConnected && Math.abs(scrollY - from) > 40) moved = true;
     // While the pill is up the old line is safe, until the reader has clearly gone on reading without it.

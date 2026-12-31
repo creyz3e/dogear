@@ -4,9 +4,10 @@ import { loadSettings, loadWorks, onChange, saveSettings, type Look, type Settin
 import { button, el, fold, island } from "./ui";
 import { count, newChapters, type Facts, type Work } from "./work";
 
+// Only what is inside a story fades. Fading the whole box would let a skin's background picture show through it.
 const STYLE = `
-.dogear-faded { opacity: .36; transition: opacity .15s; }
-.dogear-faded:hover, .dogear-faded:focus-within, .dogear-faded.dogear-open { opacity: 1; }
+.dogear-faded > :not(.landmark) { opacity: .36; transition: opacity .15s; }
+.dogear-faded:hover > :not(.landmark), .dogear-faded:focus-within > :not(.landmark), .dogear-faded.dogear-open > :not(.landmark) { opacity: 1; }
 .dogear-hidden { display: none !important; }
 .blurb.dogear-open { z-index: 70; }
 `;
@@ -53,7 +54,12 @@ export async function startLists() {
       item.blurb.classList.toggle("dogear-hidden", look === "hide");
     }
     if (!n.finished && !n.skipped) return host.remove();
-    if (!host.isConnected) items[0]!.blurb.parentElement!.before(host);
+    if (!host.isConnected) {
+      // Skins can put a picture behind the page, so the bar uses the same background as the stories.
+      const { backgroundColor, color } = getComputedStyle(items[0]!.blurb);
+      if (!/^(transparent|rgba\(.*, 0\))$/.test(backgroundColor)) Object.assign(box.style, { backgroundColor, color });
+      items[0]!.blurb.parentElement!.before(host);
+    }
     const looks = el("span", { className: "set" }, ...(["show", "fade", "hide"] as const).map((look) => {
       const b = button({ show: "Show", fade: "Fade", hide: "Hide" }[look], () => void saveSettings({ finished: look }));
       b.setAttribute("aria-pressed", String(settings.finished === look));
