@@ -15,7 +15,7 @@ export function sampleWorks(from: number, to: number): Work[] {
     return {
       id: String(1000 + n * 37), title: "A Lantern for the Long Way Home", authors: [], fandoms: [FANDOMS[f]!], ships: [SHIPS[f]!],
       tags: TAGS.filter((_, i) => next() < 0.5 - i * 0.08), rating: "", words, posted: 1, planned: 1, state: "finished",
-      readTo: 1, place: null, reads: [{ at: new Date(at).setHours(20), words }], opened: null, updatedAt: at,
+      readTo: 1, place: null, reads: [{ at: new Date(at).setHours(20), words }], opened: null, note: "", kudosAsked: false, updatedAt: at,
     };
   });
 }

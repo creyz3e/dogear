@@ -60,7 +60,7 @@ export function readBackup(json: string): Work[] {
   if (data?.app !== "dogear" || !Array.isArray(data.works)) throw new Error("Not a Dogear backup");
   return data.works.map(cleanWork).filter((w) => isWorkId(w.id));
 }
-/** Joins a backup with what's here. The newest copy of a story wins, and no finished date is lost. */
+/** Joins a backup with what's here. The newest copy of a story wins, and no finished date or note is lost. */
 export function mergeWorks(mine: Work[], incoming: Work[]): Work[] {
   const here = new Map(mine.map((w) => [w.id, w]));
   return incoming.map((theirs) => {
@@ -72,6 +72,7 @@ export function mergeWorks(mine: Work[], incoming: Work[]): Work[] {
       ...newest,
       reads: [...reads.values()].sort((a, b) => a.at - b.at),
       opened: Math.max(ours.opened ?? 0, theirs.opened ?? 0) || null,
+      note: newest.note || ours.note || theirs.note,
     };
   });
 }

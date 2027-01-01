@@ -1,9 +1,9 @@
-import { makeChip } from "./chip";
-import { readWorkPage, workIdIn } from "./page";
+import { makeChip, makeNote } from "./chip";
+import { leftKudos, readWorkPage, workIdIn } from "./page";
 import { findPara, goTo, LINE, readChaptersOnPage, secondsNeeded, whereAmI, wordsFrom } from "./place";
 import { loadSettings, loadWork, onChange, saveWork } from "./store";
 import { button, el, fold, island } from "./ui";
-import { day, finish, isComplete, newChapters, refresh, resumeUrl, startWork, type Place, type Work } from "./work";
+import { day, finish, finishedBefore, isComplete, newChapters, refresh, resumeUrl, startWork, type Place, type Work } from "./work";
 
 /** How long a story must be open before Dogear starts keeping the place, so a quick look leaves no trace. */
 const SETTLE = 8;
@@ -34,10 +34,15 @@ export async function startReading() {
   const actions = document.querySelector("ul.work.navigation.actions");
   if (actions) actions.append(el("li", {}, chip.host));
 
+  const note = makeNote();
+  document.querySelector("#workskin")?.before(note.host);
+
   // After the last line
   const end = hasEnd ? island("div", "end") : null;
   if (end) document.querySelector("#chapters")!.after(end.host);
 
+  /** "You've left kudos here", while it's on the page. */
+  let ask: HTMLElement | null = null;
   let seconds = 0;
   /** Where the reader came in, if they went straight to their line in the last chapter. */
   let start = 0;
@@ -47,27 +52,29 @@ export async function startReading() {
 
   function draw() {
     chip.draw(work);
+    note.draw(work);
+    if (work?.state === "finished" || work?.state === "skip") ask?.remove();
     if (!end) return;
     const complete = isComplete(facts!);
     const read = work?.state === "finished" && !newChapters(work, facts!.posted);
     const when = work?.reads.at(-1)?.at;
-    const note = (title: string, text: string, ...buttons: HTMLElement[]) =>
+    const say = (title: string, text: string, ...buttons: HTMLElement[]) =>
       end.box.replaceChildren(fold(), el("p", {}, el("strong", {}, title), text), ...buttons);
     if (read && justFinished) {
       const before = justFinished;
-      note(
+      say(
         complete ? "Finished" : "You're all caught up",
         complete ? `Counted in your ${new Date().getFullYear()}.` : "Lists will show when there's a new chapter.",
-        button("Undo", () => { justFinished = null; done = true; work = before; void saveWork({ ...before, updatedAt: Date.now() }); draw(); }),
+        button("Undo", () => { justFinished = null; done = true; work = { ...before, note: work?.note ?? "" }; void saveWork({ ...work, updatedAt: Date.now() }); draw(); }),
       );
     } else if (read) {
-      note(
+      say(
         `You ${complete ? "finished this" : "caught up"}${when ? ` on ${day(when)}` : " before"}`,
         "Read it again?",
         button("Count a reread", () => void markRead()),
       );
     } else {
-      note("The end", complete ? "Dogear can remember you've read this one." : "This is the newest chapter.",
+      say("The end", complete ? "Dogear can remember you've read this one." : "This is the newest chapter.",
         button(complete ? "Mark as finished" : "Mark as caught up", () => void markRead(), "main"));
     }
   }
@@ -121,6 +128,26 @@ export async function startReading() {
       document.body.append(pill.host);
     }
   }
+
+  // Kudos can be left only once, so they're a sign of a story read before Dogear was here
+  const askAboutKudos = () => {
+    if (ask || pill?.host.isConnected || work?.kudosAsked || work?.state === "finished" || work?.state === "skip") return;
+    const { host, box } = island("div", "pill");
+    ask = host;
+    box.setAttribute("role", "status");
+    const close = button("×", () => { host.remove(); void update((w) => ({ ...w, kudosAsked: true })); }, "close");
+    close.setAttribute("aria-label", "No, and don't ask again for this story");
+    box.append(
+      el("p", {}, el("strong", {}, "You've left kudos here before"), el("em", {}, "Have you read this one?")),
+      button(isComplete(facts) ? "Mark as finished" : "Mark as caught up", async () => { host.remove(); await update(finishedBefore); draw(); }, "go"),
+      close,
+    );
+    document.body.append(host);
+  };
+  // Someone in the middle of a story, or turning its pages, doesn't need the question.
+  if ((work?.state ?? "new") === "new" && workIdIn(document.referrer) !== facts.id && leftKudos(document)) askAboutKudos();
+  const answer = document.querySelector("#kudos_message");
+  if (answer) new MutationObserver(() => { if (/already left kudos/i.test(answer.textContent ?? "")) askAboutKudos(); }).observe(answer, { childList: true });
 
   // Keep the place while reading
   let saved = "";

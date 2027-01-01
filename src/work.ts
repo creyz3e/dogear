@@ -20,8 +20,13 @@ export interface Work {
   reads: Read[];
   /** Last visit according to the reader's AO3 history. Opening isn't finishing. */
   opened: number | null;
+  /** The reader's own words about the story. Never shown on the card. */
+  note: string;
+  /** The reader said no when asked if kudos meant they'd read it. */
+  kudosAsked: boolean;
   updatedAt: number;
 }
+export const NOTE_MAX = 500;
 export type State = "new" | "reading" | "finished" | "skip";
 export interface Read { at: number; words: number }
 export interface Place {
@@ -43,8 +48,10 @@ export type Facts = Pick<Work, "id" | "title" | "authors" | "fandoms" | "ships" 
 export const isWorkId = (id: unknown): id is string => typeof id === "string" && /^\d{1,12}$/.test(id);
 
 export const startWork = (facts: Facts): Work =>
-  ({ ...facts, state: "new", readTo: 0, place: null, reads: [], opened: null, updatedAt: Date.now() });
+  ({ ...facts, state: "new", readTo: 0, place: null, reads: [], opened: null, note: "", kudosAsked: false, updatedAt: Date.now() });
 
+/** True when nothing worth keeping is left. */
+export const isBlank = (w: Work) => w.state === "new" && !w.opened && !w.note && !w.kudosAsked;
 /** Takes the newest details from a page and keeps the reader's own data. */
 export const refresh = (work: Work, facts: Facts): Work => ({ ...work, ...facts });
 
@@ -59,6 +66,10 @@ export function finish(work: Work, at = Date.now()): Work {
   const words = Math.max(0, work.words - counted);
   return { ...work, state: "finished", readTo: work.posted, place: null, reads: [...work.reads, { at, words }], updatedAt: at };
 }
+
+/** Finished some time in the past. Without a date it can't land in the wrong year on the card. */
+export const finishedBefore = (work: Work): Work =>
+  ({ ...work, state: "finished", readTo: work.posted, place: null, updatedAt: Date.now() });
 
 const str = (v: unknown, max = 300) => (typeof v === "string" ? v.slice(0, max) : "");
 const list = (v: unknown, max = 40) => (Array.isArray(v) ? v.map((x) => str(x, 200)).filter(Boolean).slice(0, max) : []);
@@ -94,6 +105,8 @@ export function cleanWork(raw: unknown): Work {
       .filter((r): r is Read => !!r && typeof r === "object" && Number.isFinite((r as Read).at))
       .map((r) => ({ at: num(r.at, 0, 1e14), words: Math.round(num(r.words, 0, 1e9)) })),
     opened: typeof w.opened === "number" ? num(w.opened, 0, 1e14) : null,
+    note: str(w.note, NOTE_MAX).trim(),
+    kudosAsked: w.kudosAsked === true,
     updatedAt: num(w.updatedAt, 0, 1e14),
   };
 }

@@ -51,6 +51,13 @@ export function readWorkPage(doc: Document, id: string): Facts | null {
   };
 }
 
+/** True when the logged-in reader is named in the story's list of kudos. AO3 shows only the newest names. */
+export function leftKudos(doc: Document): boolean {
+  const me = doc.querySelector('#greeting a[href^="/users/"]')?.getAttribute("href")?.toLowerCase();
+  return !!me && /^\/users\/[^/?#]+$/.test(me)
+    && [...doc.querySelectorAll("#kudos p.kudos a")].some((a) => a.getAttribute("href")?.toLowerCase() === me);
+}
+
 const UNIT: Record<string, number> = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, month: 2592e6 };
 /** AO3's history says "28 Dec 2026", or "about 5 hours" for the last 30 days. */
 export function readVisit(text: string, now = Date.now()): number | null {

@@ -47,6 +47,7 @@ fieldset p { margin: -4px 0 10px; }
 #works div { flex: 1; min-width: 0; }
 #works a { color: inherit; font-weight: 600; text-decoration: none; } #works a:hover { text-decoration: underline; }
 #works div span { display: block; color: var(--soft); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#works p { margin: 4px 0 0; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
 #works em { flex: none; font-style: normal; font-size: 14px; }
 #works button { flex: none; padding: 5px 11px; border: 1px solid var(--line); border-radius: 7px; background: none; font-size: 14px; }
 #works button:hover { border-color: var(--soft); }

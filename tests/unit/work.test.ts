@@ -44,6 +44,19 @@ describe("finishing", () => {
   });
 });
 
+describe("notes", () => {
+  test("a backup keeps the note, and an empty copy doesn't wipe it", () => {
+    const mine = { ...startWork(facts()), note: "Loved it", updatedAt: 1 };
+    expect(readBackup(makeBackup([mine]))[0]!.note).toBe("Loved it");
+    expect(mergeWorks([mine], [{ ...mine, note: "", updatedAt: 2 }])[0]!.note).toBe("Loved it");
+    expect(mergeWorks([mine], [{ ...mine, note: "Newer", updatedAt: 2 }])[0]!.note).toBe("Newer");
+  });
+  test("stories saved by an older version still load", () => {
+    expect(cleanWork({ id: "1", title: "T", state: "finished" })).toMatchObject({ note: "", kudosAsked: false });
+    expect(cleanWork({ id: "1", note: "x".repeat(900) }).note).toHaveLength(500);
+  });
+});
+
 describe("the card's numbers", () => {
   const works: Work[] = [
     finish(startWork(facts()), JUNE),

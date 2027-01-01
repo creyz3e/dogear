@@ -1,7 +1,8 @@
 /* Colours come from the page's own text, so this fits light and dark AO3 skins. */
 :host { all: initial; --coral: #e0405e; --line: color-mix(in srgb, currentColor 28%, transparent); --tint: color-mix(in srgb, currentColor 8%, transparent); }
 :host(.dogear-chip) { display: inline-block !important; position: relative !important; vertical-align: middle !important; margin: 0 0 0 .5em !important; color: inherit !important; font: 400 13px/1.35 inherit; }
-:host(.dogear-bar), :host(.dogear-end), :host(.dogear-import) { display: block !important; clear: both !important; color: inherit !important; }
+:host(.dogear-bar), :host(.dogear-end), :host(.dogear-import), :host(.dogear-note:not([hidden])) { display: block !important; clear: both !important; color: inherit !important; }
+:host([hidden]) { display: none !important; }
 :host(.dogear-pill) { position: fixed !important; z-index: 2147483000 !important; left: 0 !important; right: 0 !important; bottom: 24px !important; display: flex !important; justify-content: center !important; pointer-events: none !important; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -27,6 +28,19 @@ svg { width: 15px; height: 15px; flex: none; }
 .menu button, .menu a { display: block; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: inherit; text-align: left; text-decoration: none; font: inherit; white-space: nowrap; }
 .menu button:hover, .menu a:hover, .menu button:focus-visible, .menu a:focus-visible { background: #3a2b55; }
 .menu :focus-visible { outline-color: #ff8fa3; outline-offset: -2px; }
+
+.write { width: 300px; max-width: calc(100vw - 16px); padding: 10px; gap: 8px; }
+.write textarea { width: 100%; padding: 8px 10px; border: 1px solid #6b5a8a; border-radius: 6px; background: #2d2144; color: inherit; font: inherit; font-size: 14px; resize: vertical; }
+.write textarea::placeholder { color: #c9bddb; opacity: 1; }
+.write div { display: flex; flex-wrap: wrap; gap: 6px; font: inherit; }
+.write button.main { background: #ff7d92; color: #211733; font-weight: 650; }
+.write button.main:hover, .write button.main:focus-visible { background: #ff9cac; }
+.write button.main:focus-visible { outline-color: #fff; }
+
+/* The reader's note, under the title in lists and above the text in a story */
+.note { margin: 8px 0; padding: 7px 11px; border-radius: 7px; background: var(--tint); font-size: 13.5px; overflow-wrap: anywhere; }
+.note strong { margin-right: 8px; font-weight: 650; }
+.note span { white-space: pre-line; }
 
 /* The line above a list */
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }

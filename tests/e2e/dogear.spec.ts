@@ -261,3 +261,93 @@ test("the way back to the line fits a phone screen", async ({ page, worker }) =>
   expect(text.y + text.height).toBeLessThanOrEqual(go.y);
   expect(go.height).toBeGreaterThanOrEqual(44);
 });
+
+test("keeps a note, shows it with a faded story, and lets it outlive the mark", async ({ page, worker }) => {
+  await page.goto(LIST);
+  await chip(page, sugar.id).click();
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await page.keyboard.type("Too sweet for me\n<b>stopped</b> at the café");
+  await page.getByRole("button", { name: "Save as not for me" }).click();
+  await expect(blurb(page, sugar.id)).toBeHidden();
+  await page.locator(".dogear-bar").getByRole("button", { name: "Show" }).click();
+  const note = blurb(page, sugar.id).locator(".dogear-note");
+  await expect(note).toContainText("<b>stopped</b> at the café");
+  await expect(blurb(page, sugar.id)).toHaveClass(/dogear-faded/);
+  await expect(note).toHaveCSS("opacity", "1");
+  await expect(page.locator(".dogear-note:visible")).toHaveCount(1);
+
+  await chip(page, sugar.id).click();
+  await page.getByRole("button", { name: "Clear my mark" }).click();
+  await expect(note).toBeVisible();
+  expect(await stored(worker, sugar.id)).toMatchObject({ state: "new" });
+
+  // Clicking elsewhere saves, Escape doesn't, and an empty note leaves nothing behind.
+  await page.goto(`${AO3}/works/${sugar.id}`);
+  await expect(page.locator(".dogear-note")).toContainText("Too sweet");
+  const edit = async (text: string) => {
+    await page.locator(".navigation .dogear-chip button").first().click();
+    await page.getByRole("button", { name: "Edit note" }).click();
+    await page.getByRole("textbox", { name: "Your note" }).fill(text);
+  };
+  await edit("Better the second time");
+  await page.locator("#workskin h2").click();
+  await expect(page.locator(".dogear-note")).toContainText("Better the second time");
+  await edit("Oops");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".dogear-note")).toContainText("Better the second time");
+  await edit("");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".dogear-note")).toBeHidden();
+  await expect.poll(() => stored(worker, sugar.id)).toBeUndefined();
+});
+
+test("the note box stays on a phone screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(LIST);
+  for (const f of fics) {
+    await chip(page, f.id).click();
+    await page.getByRole("button", { name: "Add a note" }).click();
+    const box = (await page.locator(".write").boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    await page.keyboard.press("Escape");
+  }
+});
+
+const kudos = (html: string, names: string[]) => html
+  .replace('<div id="login"><a href="/users/login">Log In</a></div>', '<nav id="greeting"><ul><li><a href="/users/reader">Hi, reader!</a></li></ul></nav>')
+  .replace('<p style="height:900px">', `<div id="kudos_message"></div><div id="kudos"><p class="kudos">${names.map((n) => `<a href="/users/${n}">${n}</a>`).join(", ")} left kudos on this work!</p></div><p style="height:900px">`);
+
+test("asks once if kudos mean the story was read, without putting it on this year's card", async ({ page, pages, worker }) => {
+  pages[`/works/${letters.id}`] = kudos(workPage(letters, 1), ["someone", "reader"]);
+  pages[`/works/${sugar.id}`] = kudos(workPage(sugar, 1), ["someone", "reader2"]);
+  const ask = page.locator(".dogear-pill");
+  await page.goto(`${AO3}/works/${letters.id}`);
+  await expect(ask).toContainText("You've left kudos here before");
+  await ask.getByRole("button", { name: "Mark as finished" }).click();
+  await expect(ask).toHaveCount(0);
+  await expect(page.locator(".dogear-end")).toContainText("You finished this before");
+  expect(await stored(worker, letters.id)).toMatchObject({ state: "finished", readTo: 1, reads: [] });
+  await page.reload();
+  await expect(page.locator(".dogear-end")).toContainText("You finished this before");
+  await expect(ask).toHaveCount(0);
+
+  // Another name isn't the reader. AO3's own answer to a second try is a sign too.
+  await page.goto(`${AO3}/works/${sugar.id}`);
+  await expect(page.locator(".dogear-end")).toBeVisible();
+  await expect(ask).toHaveCount(0);
+  const say = (text: string) => page.evaluate((t) => { document.querySelector("#kudos_message")!.textContent = t; }, text);
+  await say("Thank you for leaving kudos!");
+  await wait(page, 0.3);
+  await expect(ask).toHaveCount(0);
+  await say("You have already left kudos here. :)");
+  await ask.getByRole("button", { name: "No, and don't ask again" }).click();
+  await expect.poll(async () => (await stored(worker, sugar.id))?.kudosAsked).toBe(true);
+  await page.reload();
+  await expect(page.locator(".dogear-end")).toBeVisible();
+  await say("You have already left kudos here. :)");
+  await wait(page, 0.3);
+  await expect(ask).toHaveCount(0);
+  await page.goto(extensionUrl(worker, "app.html#library"));
+  await expect(page.locator("#works li")).toHaveCount(1);
+});

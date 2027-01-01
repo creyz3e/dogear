@@ -142,8 +142,9 @@ function drawLibrary() {
   const query = $<HTMLInputElement>("search").value.trim().toLowerCase();
   const filter = $<HTMLSelectElement>("filter").value;
   const found = works
-    .filter((w) => filter === "all" || (filter === "opened" ? w.state === "new" && w.opened : w.state === filter))
-    .filter((w) => !query || [w.title, ...w.authors, ...w.fandoms].join("\n").toLowerCase().includes(query))
+    .filter((w) => w.state !== "new" || w.opened || w.note)
+    .filter((w) => filter === "all" || (filter === "note" ? w.note : filter === "opened" ? w.state === "new" && w.opened : w.state === filter))
+    .filter((w) => !query || [w.title, ...w.authors, ...w.fandoms, w.note].join("\n").toLowerCase().includes(query))
     .sort((a, b) => lastSeen(b) - lastSeen(a));
   $("found").textContent = works.length
     ? count(found.length, "story", "stories")
@@ -158,6 +159,7 @@ function drawLibrary() {
     el("div", {},
       el("a", { href: resumeUrl(w), target: "_blank" }, w.title || "Untitled"),
       el("span", {}, [w.authors.join(", ") || "Anonymous", w.fandoms.map(shortFandom).slice(0, 2).join(", "), `${shortNumber(w.words)} words`].filter(Boolean).join(" · ")),
+      !!w.note && el("p", {}, w.note),
     ),
     el("em", {}, label(w, w.posted)),
     button("Remove", async () => {
@@ -167,7 +169,7 @@ function drawLibrary() {
     }),
   )));
 }
-const lastSeen = (w: Work) => Math.max(w.place?.at ?? 0, w.reads.at(-1)?.at ?? 0, w.opened ?? 0, w.state === "skip" ? w.updatedAt : 0);
+const lastSeen = (w: Work) => Math.max(w.place?.at ?? 0, w.reads.at(-1)?.at ?? 0, w.opened ?? 0, w.state === "skip" || w.note || (w.state === "finished" && !w.reads.length) ? w.updatedAt : 0);
 $("search").addEventListener("input", () => { shown = PAGE; drawLibrary(); });
 $("filter").addEventListener("change", () => { shown = PAGE; drawLibrary(); });
 $("more").addEventListener("click", () => { shown += PAGE; drawLibrary(); });

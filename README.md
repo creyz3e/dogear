@@ -16,6 +16,8 @@ A free, open source Chrome extension for [Archive of Our Own](https://archiveofo
 |---|---|
 | **Lists** | Stories you've finished fade or disappear. "Not for me" hides a story. New chapters stand out. |
 | **Your line** | Keeps the paragraph you're on, and finds it again even if the author edits the chapter. |
+| **Notes** | Write why you dropped a story or what you loved. Your note shows up with the story, only for you. |
+| **Kudos** | If you've left kudos on a story, Dogear asks once if you've read it. |
 | **Your card** | One book per story, colored by fandom. By year or month, in six colors. You choose what shows. |
 | **AO3 history** | Can read your own AO3 history page to fill the card on the first day, one page every 5 seconds. |
 

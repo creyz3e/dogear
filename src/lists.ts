@@ -1,12 +1,12 @@
-import { makeChip } from "./chip";
+import { makeChip, makeNote } from "./chip";
 import { readBlurb } from "./page";
 import { loadSettings, loadWorks, onChange, saveSettings, type Look, type Settings } from "./store";
 import { button, el, fold, island } from "./ui";
 import { count, newChapters, type Facts, type Work } from "./work";
 
-// Only what is inside a story fades. Fading the whole box would let a skin's background picture show through it.
+// The reader's note stays readable. Only what is inside a story fades. Fading the whole box would let a skin's background picture show through it.
 const STYLE = `
-.dogear-faded > :not(.landmark) { opacity: .36; transition: opacity .15s; }
+.dogear-faded > :not(.landmark, .dogear-note) { opacity: .36; transition: opacity .15s; }
 .dogear-faded:hover > :not(.landmark), .dogear-faded:focus-within > :not(.landmark), .dogear-faded.dogear-open > :not(.landmark) { opacity: 1; }
 .dogear-hidden { display: none !important; }
 .blurb.dogear-open { z-index: 70; }
@@ -27,7 +27,9 @@ export async function startLists() {
     if (!facts || !heading) return [];
     const chip = makeChip(facts);
     heading.append(chip.host);
-    return [{ blurb, facts, chip, group: null as ReturnType<typeof groupOf> }];
+    const note = makeNote();
+    (blurb.querySelector(":scope > .header") ?? heading).after(note.host);
+    return [{ blurb, facts, chip, note, group: null as ReturnType<typeof groupOf> }];
   });
   if (!items.length) return;
   document.head.append(el("style", { textContent: STYLE }));
@@ -44,6 +46,7 @@ export async function startLists() {
     for (const item of items) {
       const work = works.get(item.facts.id) ?? null;
       item.chip.draw(work);
+      item.note.draw(work);
       item.group = tidy ? groupOf(work, item.facts) : null;
       if (item.group) n[item.group]++;
       const look: Look = !item.group ? "show"

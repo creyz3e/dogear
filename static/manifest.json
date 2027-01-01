@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Dogear: Reading Companion for AO3",
   "short_name": "Dogear",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Fades the fics you've read, takes you back to the line where you stopped, and makes a card of your month or year in fanfic.",
   "minimum_chrome_version": "116",
   "permissions": ["storage", "unlimitedStorage"],
